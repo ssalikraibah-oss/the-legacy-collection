@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Legacy Collection
 
-## Getting Started
+English-only creative agency website built with Next.js 16, dataset-backed
+country/currency selection and a centralized USD pricing configuration.
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quality checks
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run test:e2e
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The Playwright suite starts the production server, crawls internal links,
+checks required and portfolio routes, verifies desktop/mobile navigation,
+checks the contact flow and validates official starting prices.
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/` contains English-only public routes.
+- `src/data/services.ts` is the single source of truth for core and additional
+  starting prices.
+- `src/data/countries.ts` uses `world-countries` for ISO country/territory
+  codes, flags and calling codes.
+- `src/data/currencies.ts` uses `currency-codes` for ISO 4217 records.
+- `src/app/api/rates/route.ts` requests live USD conversion from ExchangeRate-API.
+  If conversion is unavailable, the UI keeps the original USD price.
+- `src/app/api/contact/route.ts` and `/api/audit` deliver enquiries through
+  Resend when `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`
+  are configured. They can also forward to `CONTACT_FORM_ENDPOINT` or
+  `AUDIT_FORM_ENDPOINT`. Without delivery configuration, they explicitly
+  return `503`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For Resend delivery, configure:
 
-## Deploy on Vercel
+- `RESEND_API_KEY` — a Resend API key.
+- `CONTACT_TO_EMAIL` — the agency inbox that receives enquiries.
+- `CONTACT_FROM_EMAIL` — a verified Resend sender address.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Alternatively, configure `CONTACT_FORM_ENDPOINT` for project enquiries and
+`AUDIT_FORM_ENDPOINT` for audit requests. These endpoints must be approved
+HTTPS delivery URLs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Payment processing is intentionally not enabled.
