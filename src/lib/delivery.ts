@@ -1,3 +1,5 @@
+import "server-only";
+
 type DeliveryInput = {
   source: "project-enquiry" | "digital-audit";
   subject: string;
@@ -43,6 +45,10 @@ export async function deliverEnquiry(input: DeliveryInput): Promise<
       body: JSON.stringify({
         from,
         to: [to],
+        reply_to:
+          typeof input.payload.email === "string"
+            ? input.payload.email
+            : undefined,
         subject: input.subject,
         html: htmlFor(input.payload),
       }),
