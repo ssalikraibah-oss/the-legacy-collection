@@ -8,6 +8,7 @@ import { GlobalProvider } from "@/components/GlobalProvider";
 import { GlobalHeader } from "@/components/GlobalHeader";
 import { GlobalFooter } from "@/components/GlobalFooter";
 import "./globals.css";
+import "./studio.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { GlobalPreferences } from "./GlobalPreferences";
@@ -8,6 +8,14 @@ import { GlobalPreferences } from "./GlobalPreferences";
 export function GlobalHeader() {
   const t = useTranslations("common");
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
 
   return (
     <header className="site-header">
@@ -21,6 +29,7 @@ export function GlobalHeader() {
           className="menu-button"
           aria-label={open ? t("close") : t("menu")}
           aria-expanded={open}
+          aria-controls="mobile-navigation"
           onClick={() => setOpen((current) => !current)}
         >
           <span />
@@ -39,7 +48,7 @@ export function GlobalHeader() {
         </div>
       </div>
       {open && (
-        <div className="mobile-panel">
+        <div className="mobile-panel" id="mobile-navigation">
           <nav aria-label="Mobile">
             <Link href="/" onClick={() => setOpen(false)}>
               {t("home")}

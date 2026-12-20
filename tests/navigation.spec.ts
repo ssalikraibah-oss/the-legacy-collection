@@ -94,6 +94,12 @@ test("desktop navigation and primary sales CTAs reach valid destinations", async
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "WE MAKE BRANDS IMPOSSIBLE TO IGNORE.",
+  );
+  await expect(page.locator(".selected-work")).toBeVisible();
+  await expect(page.locator(".home-industries")).toBeVisible();
+  await expect(page.locator(".home-pricing")).toBeVisible();
   await expect(
     page.locator('.site-nav a[href="/services"]'),
   ).toBeVisible();
@@ -101,12 +107,12 @@ test("desktop navigation and primary sales CTAs reach valid destinations", async
   await expect(page).toHaveURL(/\/services$/);
 
   await page.goto("/");
-  const projectLink = page.getByRole("link", { name: "START YOUR PROJECT" });
+  const projectLink = page.getByRole("link", { name: "START A PROJECT" });
   await expect(projectLink).toHaveAttribute("href", "/contact");
-  const servicesLink = page.locator(
-    '.hero-actions a[href="/services"]',
+  const workLink = page.locator(
+    '.hero-actions a[href="/work"]',
   );
-  await expect(servicesLink).toHaveAttribute("href", "/services");
+  await expect(workLink).toHaveAttribute("href", "/work");
 });
 
 test("mobile navigation works without horizontal overflow", async ({ page }) => {

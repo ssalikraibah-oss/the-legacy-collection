@@ -53,6 +53,16 @@ function MockupStage() {
 export function HomePage() {
   const t = useTranslations("pages");
   const serviceText = useTranslations("services");
+  const industries = [
+    "Restaurant",
+    "Hotel",
+    "Tourism",
+    "Retail",
+    "Fashion",
+    "Entertainment",
+    "Startup",
+    "Professional",
+  ];
 
   return (
     <main>
@@ -66,8 +76,8 @@ export function HomePage() {
             <Link className="button button--lime" href="/contact">
               {t("startProject")} <span>↗</span>
             </Link>
-            <Link className="button button--ghost" href="/services">
-              {t("exploreServices")} <span>→</span>
+            <Link className="button button--ghost" href="/work">
+              {t("exploreWork")} <span>→</span>
             </Link>
           </div>
         </div>
@@ -76,6 +86,49 @@ export function HomePage() {
           <span>STRATEGY</span><i /> <span>BRANDING</span><i />
           <span>WEBSITE</span><i /> <span>CONTENT</span><i />
           <span>CAMPAIGNS</span>
+        </div>
+      </section>
+
+      <section className="selected-work">
+        <div className="section-heading">
+          <p className="kicker">{t("selectedWork")}</p>
+          <h2>{t("workHeadline")}</h2>
+          <Link className="arrow-link" href="/work">
+            {t("exploreWork")} <span>↗</span>
+          </Link>
+        </div>
+        <div className="project-mosaic">
+          {workProjects.slice(0, 4).map((project, index) => (
+            <article
+              className={`project-mosaic__item project-mosaic__item--${index + 1}`}
+              key={project.key}
+            >
+              <div className="project-mosaic__image">
+                <Image
+                  src={assets.work[project.imageIndex].src}
+                  alt={assets.work[project.imageIndex].alt}
+                  fill
+                  sizes="(max-width: 760px) 100vw, 50vw"
+                />
+                <span>{t("conceptProject")}</span>
+              </div>
+              <div className="project-mosaic__caption">
+                <span>0{index + 1}</span>
+                <h3>
+                  {project.key === "projectOne"
+                    ? "ASTER HOTELS"
+                    : project.key === "projectTwo"
+                      ? "SOLA MARKET"
+                      : project.key === "projectThree"
+                        ? "NORTHLINE"
+                        : "MAISON RUE"}
+                </h3>
+                <a href={`/work/${project.slug}`}>
+                  {t("viewProject")} ↗
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -154,29 +207,18 @@ export function HomePage() {
         ))}
       </section>
 
-      <section className="selected-work">
-        <div className="section-heading">
-          <p className="kicker">{t("selectedWork")}</p>
-          <h2>{t("workHeadline")}</h2>
-          <Link className="arrow-link" href="/work">{t("exploreWork")} <span>↗</span></Link>
+      <section className="home-industries">
+        <div className="home-industries__heading">
+          <p className="kicker">{t("industriesEyebrow")}</p>
+          <h2>{t("industriesHeadline")}</h2>
+          <p>{t("industriesDescription")}</p>
         </div>
-        <div className="project-mosaic">
-          {workProjects.slice(0, 4).map((project, index) => (
-            <article className={`project-mosaic__item project-mosaic__item--${index + 1}`} key={project.key}>
-              <div className="project-mosaic__image">
-                <Image
-                  src={assets.work[project.imageIndex].src}
-                  alt={assets.work[project.imageIndex].alt}
-                  fill
-                  sizes="(max-width: 760px) 100vw, 50vw"
-                />
-                <span>{t("conceptProject")}</span>
-              </div>
-              <div className="project-mosaic__caption">
-                <span>0{index + 1}</span>
-                <h3>{project.key === "projectOne" ? "ASTER HOTELS" : project.key === "projectTwo" ? "SOLA MARKET" : project.key === "projectThree" ? "NORTHLINE" : "MAISON RUE"}</h3>
-                <a href={`/work/${project.slug}`}>{t("viewProject")} ↗</a>
-              </div>
+        <div className="home-industries__grid">
+          {industries.map((industry, index) => (
+            <article key={industry}>
+              <span>0{index + 1}</span>
+              <h3>{t(`industry${industry}Title`)}</h3>
+              <p>{t(`industry${industry}Description`)}</p>
             </article>
           ))}
         </div>
@@ -198,6 +240,35 @@ export function HomePage() {
         </div>
         <Link className="button button--lime" href="/contact">
           {t("discussCta")} <span>↗</span>
+        </Link>
+      </section>
+
+      <section className="home-pricing">
+        <div className="home-pricing__heading">
+          <p className="kicker">{t("pricingEyebrow")}</p>
+          <h2>{t("pricingHeadline")}</h2>
+          <p>{t("pricingDescription")}</p>
+        </div>
+        <div className="home-pricing__grid">
+          {services.map((service, index) => (
+            <article key={service.key}>
+              <span>0{index + 1}</span>
+              <h3>{serviceText(service.key)}</h3>
+              <CurrencyPrice
+                baseUsd={service.baseUsd}
+                interval={service.interval === "month" ? "month" : undefined}
+              />
+              <Link
+                className="arrow-link"
+                href={`/services/${service.slug}`}
+              >
+                {t("exploreService")} <span>↗</span>
+              </Link>
+            </article>
+          ))}
+        </div>
+        <Link className="button button--lime" href="/pricing">
+          {t("requestQuote")} <span>↗</span>
         </Link>
       </section>
 
@@ -570,12 +641,17 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
 
 export function ProjectDetailPage({ slug }: { slug: string }) {
   const t = useTranslations("pages");
+  const workText = useTranslations("work");
   const project = workProjects.find((item) => item.slug === slug) ?? workProjects[0];
   const asset = assets.work[project.imageIndex];
   return (
     <main className="page-shell project-detail">
       <section className="project-detail__hero">
-        <div><p className="kicker">{t("conceptProject")}</p><h1>{project.key.replace("project", "PROJECT ").toUpperCase()}</h1></div>
+        <div>
+          <p className="kicker">{t("conceptProject")}</p>
+          <h1>{workText(project.key)}</h1>
+          <p>{workText(`${project.key}Description`)}</p>
+        </div>
         <div><Image src={asset.src} alt={asset.alt} fill sizes="80vw" /></div>
       </section>
       <section className="project-detail__copy">
